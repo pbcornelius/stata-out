@@ -27,8 +27,9 @@ public class Models {
 
 				@Override
 				public List<ModelStat> getModelStats() {
-					return List.of(new ModelStat.FStat("F", "F"), new ModelStat("r2", null, "R²"),
-							new ModelStat("r2_a", null, "R² (adj.)"), new ModelStat("N", null, "N", 0));
+					return List
+							.of(new ModelStat.FStat("F", "F"), new ModelStat("r2", null, "R²"),
+									new ModelStat("r2_a", null, "R² (adj.)"), new ModelStat("N", null, "N", 0));
 				}
 
 			};
@@ -37,8 +38,9 @@ public class Models {
 
 				@Override
 				public List<ModelStat> getModelStats() {
-					return List.of(new ModelStat("chi2", null, "Wald χ²"), new ModelStat("r2", null, "R²"),
-							new ModelStat("r2_a", null, "R² (adj.)"), new ModelStat("N", null, "N", 0));
+					return List
+							.of(new ModelStat("chi2", null, "Wald χ²"), new ModelStat("r2", null, "R²"),
+									new ModelStat("r2_a", null, "R² (adj.)"), new ModelStat("N", null, "N", 0));
 				}
 
 			};
@@ -48,9 +50,10 @@ public class Models {
 
 				@Override
 				public List<ModelStat> getModelStats() {
-					return List.of(new ModelStat("F", "p", "F"), new ModelStat("r2", null, "R²"),
-							new ModelStat("r2_a", null, "R² (adj.)"), new ModelStat("N", null, "N", 0),
-							new ModelStat("N_g", null, "Groups", 0));
+					return List
+							.of(new ModelStat("F", "p", "F"), new ModelStat("r2", null, "R²"),
+									new ModelStat("r2_a", null, "R² (adj.)"), new ModelStat("N", null, "N", 0),
+									new ModelStat("N_g", null, "Groups", 0));
 				}
 
 			};
@@ -69,8 +72,9 @@ public class Models {
 					String[] dofRows = Matrix.getMatrixRowNames("e(dof_table)");
 					for (int row = 0; row < dof.length; row++) {
 						Variable dofVar = new Variable(dofRows[row].replace("1.", ""));
-						modelStats.add(new ModelStat(dofVar.getLabel(), String.format("N (%s)", dofVar.getLabel()),
-								dof[row][0], null, 0));
+						modelStats
+								.add(new ModelStat(dofVar.getLabel(), String.format("N (%s)", dofVar.getLabel()),
+										dof[row][0], null, 0));
 					}
 
 					modelStats.add(new ModelStat("N", null, "N", 0));
@@ -86,8 +90,9 @@ public class Models {
 
 				@Override
 				public List<ModelStat> getModelStats() {
-					return List.of(new ModelStat("chi2", "p", "Wald χ²"), new ModelStat("r2_p", null, "Pseudo R²"),
-							new ModelStat("N", null, "N", 0));
+					return List
+							.of(new ModelStat("chi2", "p", "Wald χ²"), new ModelStat("r2_p", null, "Pseudo R²"),
+									new ModelStat("N", null, "N", 0));
 				}
 
 			};
@@ -114,7 +119,8 @@ public class Models {
 							double sumrdv = Scalar.getValue(String.format("sumrdv%d", i), Scalar.TYPE_ERETURN);
 							double sumadv = Scalar.getValue(String.format("sumadv%d", i), Scalar.TYPE_ERETURN);
 							double r2_p = 1 - (sumadv / sumrdv);
-							eqStats.computeIfAbsent(getEquations().get(i - 1), k -> new ArrayList<>())
+							eqStats
+									.computeIfAbsent(getEquations().get(i - 1), k -> new ArrayList<>())
 									.add(new ModelStat("r2_p", null, "Pseudo R²") {
 
 										protected void getValues() {
@@ -185,8 +191,20 @@ public class Models {
 
 				@Override
 				public List<ModelStat> getModelStats() {
-					return List.of(new ModelStat("N", null, "N", 0), new ModelStat("N_g", null, "Groups", 0),
-							new ModelStat("chi2", "p", "Wald χ²", 2));
+					return List
+							.of(new ModelStat("N", null, "N", 0), new ModelStat("N_g", null, "Groups", 0),
+									new ModelStat("chi2", "p", "Wald χ²", 2));
+				}
+
+			};
+		case "probit":
+			return new StandardResult() {
+
+				@Override
+				public List<ModelStat> getModelStats() {
+					return List
+							.of(new ModelStat("N", null, "N", 0), new ModelStat("chi2", "p", "Wald χ²", 2),
+									new ModelStat("r2_p", null, "Pseudo R²", 2));
 				}
 
 			};
@@ -228,8 +246,10 @@ public class Models {
 			this.dv = new Variable(Macro.getGlobal("depvar", Macro.TYPE_ERETURN));
 			this.termNames = Arrays.asList(Matrix.getMatrixRowNames("e(coefmat)"));
 			this.equations = Arrays.asList(Matrix.getMatrixColNames("e(coefmat)"));
-			this.equationLabels = Arrays.stream(StataUtils.getMatrix("e(quantiles)"))
-					.<String>map(row -> String.format("Q=%s", row[0])).collect(Collectors.toList());
+			this.equationLabels = Arrays
+					.stream(StataUtils.getMatrix("e(quantiles)"))
+					.<String>map(row -> String.format("Q=%s", row[0]))
+					.collect(Collectors.toList());
 			this.coefs = StataUtils.getMatrix("e(coefmat)");
 			this.V = StataUtils.getMatrix("e(V)");
 			this.t = new TDistribution(Scalar.getValue("df_r", Scalar.TYPE_ERETURN));
@@ -244,11 +264,15 @@ public class Models {
 						// could not be estimated
 						terms.add(new Term(j, termName, null, null, null));
 					} else {
-						terms.add(new Term(j, termName, coefs[j][i],
-								Math.sqrt(V[j + termNames.size() * i][j + termNames.size() * i]),
-								// there's no upper tail t distribution in Java. Instead, subtract from 1.
-								2 * (1 - t.cumulativeProbability(Math.abs(coefs[j][i]
-										/ Math.sqrt(V[j + termNames.size() * i][j + termNames.size() * i]))))));
+						terms
+								.add(new Term(j, termName, coefs[j][i],
+										Math.sqrt(V[j + termNames.size() * i][j + termNames.size() * i]),
+										// there's no upper tail t distribution in Java. Instead, subtract from 1.
+										2 * (1 - t
+												.cumulativeProbability(Math
+														.abs(coefs[j][i] / Math
+																.sqrt(V[j + termNames.size() * i][j
+																		+ termNames.size() * i]))))));
 					}
 				}
 				termsMap.put(eqLabel, terms);
@@ -261,7 +285,8 @@ public class Models {
 			double[][] sumrdv = StataUtils.getMatrix("e(sum_rdev)");
 			for (int i = 0; i < equations.size(); i++) {
 				double r2_p = 1 - (sumadv[0][i] / sumrdv[0][i]);
-				equationStats.computeIfAbsent(equationLabels.get(i), k -> new ArrayList<>())
+				equationStats
+						.computeIfAbsent(equationLabels.get(i), k -> new ArrayList<>())
 						.add(new ModelStat("r2_p", null, "Pseudo R²") {
 
 							protected void getValues() {
@@ -353,9 +378,10 @@ public class Models {
 			TDistribution t = new TDistribution(Scalar.getValue("df_r", Scalar.TYPE_ERETURN));
 			List<Term> terms = new ArrayList<>(cols.length);
 			for (int col = 0; col < cols.length; col++) {
-				terms.add(new Term(col, cols[col], b[col], Math.sqrt(V[col][col]),
-						// there's no upper tail t distribution in Java; instead, subtract from 1.
-						2 * (1 - t.cumulativeProbability(Math.abs(b[col] / Math.sqrt(V[col][col]))))));
+				terms
+						.add(new Term(col, cols[col], b[col], Math.sqrt(V[col][col]),
+								// there's no upper tail t distribution in Java; instead, subtract from 1.
+								2 * (1 - t.cumulativeProbability(Math.abs(b[col] / Math.sqrt(V[col][col]))))));
 			}
 			eqTerms.put(getDv().getName(), terms);
 
@@ -365,8 +391,9 @@ public class Models {
 			String[] dofRows = Matrix.getMatrixRowNames("e(dof_table)");
 			for (int row = 0; row < dof.length; row++) {
 				Variable dofVar = new Variable(dofRows[row].replace("1.", ""));
-				modelStats.add(new ModelStat(dofVar.getLabel(), String.format("N (%s)", dofVar.getLabel()), dof[row][0],
-						null, 0));
+				modelStats
+						.add(new ModelStat(dofVar.getLabel(), String.format("N (%s)", dofVar.getLabel()), dof[row][0],
+								null, 0));
 			}
 
 			modelStats.add(new ModelStat("N", null, "N", 0));
@@ -375,22 +402,27 @@ public class Models {
 
 			// TODO probably shouldn't report R2 in 2SLS/IV
 			// https://www.stata.com/support/faqs/statistics/two-stage-least-squares/
-			eqStats.put(getDv().getName(), List.of(new ModelStat("F", "Fp", "F"), new ModelStat("r2", null, "R²"),
-					new ModelStat("r2_a", null, "R² (adj.)")));
+			eqStats
+					.put(getDv().getName(),
+							List
+									.of(new ModelStat("F", "Fp", "F"), new ModelStat("r2", null, "R²"),
+											new ModelStat("r2_a", null, "R² (adj.)")));
 		}
 
 		private void stage1Stats(String eq) {
 			double[] eqStat = StataUtils.transposeMatrix(StataUtils.getMatrix("e(first)"))[Arrays
-					.asList(Matrix.getMatrixColNames("e(first)")).indexOf(eq)];
+					.asList(Matrix.getMatrixColNames("e(first)"))
+					.indexOf(eq)];
 			List<String> eqStatRows = Arrays.asList(Matrix.getMatrixRowNames("e(first)"));
 
 			// "simple F and partial R-squared statistics [parameters F and pr2] for each of
 			// the first-stage equations, with no adjustments if there is more than one
 			// endogenous regressor" (ivreg2 documentation)
-			eqStats.put(eq,
-					List.of(new ModelStat("F", "F", eqStat[eqStatRows.indexOf("F")],
-							eqStat[eqStatRows.indexOf("pvalue")]),
-							new ModelStat("pr2", "R²", eqStat[eqStatRows.indexOf("pr2")], null)));
+			eqStats
+					.put(eq, List
+							.of(new ModelStat("F", "F", eqStat[eqStatRows.indexOf("F")],
+									eqStat[eqStatRows.indexOf("pvalue")]),
+									new ModelStat("pr2", "R²", eqStat[eqStatRows.indexOf("pr2")], null)));
 		}
 
 		private void stage1Coefs(String eq) {
@@ -403,9 +435,10 @@ public class Models {
 			TDistribution t = new TDistribution(Scalar.getValue("df_r", Scalar.TYPE_ERETURN));
 			List<Term> terms = new ArrayList<>(cols.length);
 			for (int col = 0; col < cols.length; col++) {
-				terms.add(new Term(col, cols[col], b[col], Math.sqrt(V[col][col]),
-						// there's no upper tail t distribution in Java; instead, subtract from 1.
-						2 * (1 - t.cumulativeProbability(Math.abs(b[col] / Math.sqrt(V[col][col]))))));
+				terms
+						.add(new Term(col, cols[col], b[col], Math.sqrt(V[col][col]),
+								// there's no upper tail t distribution in Java; instead, subtract from 1.
+								2 * (1 - t.cumulativeProbability(Math.abs(b[col] / Math.sqrt(V[col][col]))))));
 			}
 			eqTerms.put(eq, terms);
 		}
