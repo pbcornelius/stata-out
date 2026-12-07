@@ -48,7 +48,6 @@ public class ModelStat {
 
 	protected void getValues() {
 		val = Scalar.getValue(local, Scalar.TYPE_ERETURN);
-		val = Missing.isMissing(val) ? null : val;
 
 		if (Objects.nonNull(localP)) {
 			p = Scalar.getValue(localP, Scalar.TYPE_ERETURN);
